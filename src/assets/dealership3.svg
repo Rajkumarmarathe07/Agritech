@@ -1,0 +1,19 @@
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <rect width="400" height="300" fill="#fff5e6"/>
+  <!-- Storefront -->
+  <rect x="50" y="120" width="300" height="130" fill="#f39c12" stroke="#2c5282" stroke-width="2"/>
+  <!-- Windows -->
+  <rect x="80" y="150" width="35" height="25" fill="#ffffff" stroke="#2c5282" stroke-width="1"/>
+  <rect x="130" y="150" width="35" height="25" fill="#ffffff" stroke="#2c5282" stroke-width="1"/>
+  <rect x="235" y="150" width="35" height="25" fill="#ffffff" stroke="#2c5282" stroke-width="1"/>
+  <rect x="285" y="150" width="35" height="25" fill="#ffffff" stroke="#2c5282" stroke-width="1"/>
+  <!-- Door -->
+  <rect x="180" y="180" width="40" height="70" fill="#8b4513" stroke="#2c5282" stroke-width="1"/>
+  <!-- Sign -->
+  <rect x="120" y="80" width="160" height="30" fill="#27ae60" stroke="#2c5282" stroke-width="2"/>
+  <text x="200" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff">Green Valley Distributors</text>
+  <!-- Equipment -->
+  <rect x="320" y="200" width="20" height="30" fill="#666666" stroke="#333333" stroke-width="1"/>
+  <circle cx="330" cy="195" r="6" fill="#666666" stroke="#333333" stroke-width="1"/>
+  <text x="200" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#2c5282">Farm Equipment & Parts</text>
+</svg>

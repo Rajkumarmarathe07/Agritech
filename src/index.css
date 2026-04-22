@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-nature-50 text-gray-800 antialiased;
+  }
+}
+
+/* Custom Scrollbar for better UI */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-nature-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-nature-400 rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-nature-600;
+}
