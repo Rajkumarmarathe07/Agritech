@@ -1,15 +1,37 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MapPin, Phone, Mail, Star, ArrowLeft } from 'lucide-react';
-import { mockDealerships } from '../services/mockData';
+import { dealershipsAPI } from '../services/api';
 
 const Dealerships = () => {
   const [selectedTool, setSelectedTool] = useState('All');
+  const [dealerships, setDealerships] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const tools = ['All', 'Tractor', 'Harvester', 'Sprayer', 'Plough', 'Seed Drill'];
 
-  const filteredDealerships = selectedTool === 'All'
-    ? mockDealerships
-    : mockDealerships.filter(dealer => dealer.tools.includes(selectedTool));
+  useEffect(() => {
+    const loadDealerships = async () => {
+      try {
+        const data = await dealershipsAPI.getAll();
+        setDealerships(data);
+      } catch (err) {
+        setError(err.message || 'Failed to load dealerships');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadDealerships();
+  }, []);
+
+  const filteredDealerships = useMemo(
+    () =>
+      selectedTool === 'All'
+        ? dealerships
+        : dealerships.filter((dealer) => dealer.tools.includes(selectedTool)),
+    [selectedTool, dealerships]
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -48,8 +70,20 @@ const Dealerships = () => {
 
       {/* Dealerships Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {error && (
+          <div className="col-span-full rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+            {error}
+          </div>
+        )}
+
+        {loading && (
+          <div className="col-span-full rounded-xl border border-gray-200 bg-white p-6 text-center text-gray-500">
+            Loading dealerships...
+          </div>
+        )}
+
         {filteredDealerships.map(dealer => (
-          <div key={dealer.id} className="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100">
+          <div key={dealer._id || dealer.id} className="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100">
             <div className="h-48 overflow-hidden relative">
               <img
                 src={dealer.image}
@@ -106,7 +140,7 @@ const Dealerships = () => {
         ))}
       </div>
 
-      {filteredDealerships.length === 0 && (
+      {!loading && filteredDealerships.length === 0 && (
         <div className="text-center py-12">
           <div className="text-gray-400 mb-4">
             <MapPin className="h-16 w-16 mx-auto" />

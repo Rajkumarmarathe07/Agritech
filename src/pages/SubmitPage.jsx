@@ -1,18 +1,17 @@
-import React, { useState, useContext } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DataContext } from '../context/DataContext';
-import { categories } from '../data/mockData';
 import { Send, CheckCircle } from 'lucide-react';
 import './SubmitPage.css';
 
 const SubmitPage = () => {
-  const { addSubmission } = useContext(DataContext);
+  const { addSubmission, categories } = useContext(DataContext);
   const navigate = useNavigate();
   const [submitted, setSubmitted] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
-    category: categories[1], // default to first valid category
+    category: categories[1] || 'Distinguished Alumni',
     year: '',
     title: '',
     description: '',
@@ -20,12 +19,18 @@ const SubmitPage = () => {
     achievements: ''
   });
 
+  useEffect(() => {
+    if (categories[1]) {
+      setFormData((prev) => ({ ...prev, category: prev.category || categories[1] }));
+    }
+  }, [categories]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     // Parse achievements from textarea
@@ -40,7 +45,7 @@ const SubmitPage = () => {
       image: formData.image || 'https://images.unsplash.com/photo-1511367461989-f85a21fda167?auto=format&fit=crop&q=80&w=600&h=600' // fallback silhouette
     };
 
-    addSubmission(submissionData);
+    await addSubmission(submissionData);
     setSubmitted(true);
     
     // Auto redirect after a few seconds

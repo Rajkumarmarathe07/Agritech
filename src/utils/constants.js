@@ -169,7 +169,7 @@ export const REFRESH_INTERVALS = {
 };
 
 // ─── API ──────────────────────────────────────────────────────
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+export const API_BASE_URL = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api`;
 
 // ─── Firebase Collections ─────────────────────────────────────
 export const FIREBASE_COLLECTIONS = {

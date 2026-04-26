@@ -1,61 +1,59 @@
 import React, { createContext, useState, useEffect } from 'react';
-import { honorees as initialHonorees } from '../data/mockData';
+import { wallOfFameAPI } from '../services/api';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const DataContext = createContext();
 
 export const DataProvider = ({ children }) => {
-  const [honorees, setHonorees] = useState(() => {
-    const saved = localStorage.getItem('wallOfFame_honorees');
-    if (saved) {
-      return JSON.parse(saved);
-    }
-    return initialHonorees;
-  });
-
-  const [submissions, setSubmissions] = useState(() => {
-    const saved = localStorage.getItem('wallOfFame_submissions');
-    if (saved) {
-      return JSON.parse(saved);
-    }
-    return [];
-  });
-
-  // Save to localStorage whenever honorees or submissions change
-  useEffect(() => {
-    localStorage.setItem('wallOfFame_honorees', JSON.stringify(honorees));
-  }, [honorees]);
+  const [honorees, setHonorees] = useState([]);
+  const [submissions, setSubmissions] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    localStorage.setItem('wallOfFame_submissions', JSON.stringify(submissions));
-  }, [submissions]);
+    const loadData = async () => {
+      try {
+        const [categoriesData, honoreesData, submissionsData] = await Promise.all([
+          wallOfFameAPI.getCategories(),
+          wallOfFameAPI.getHonorees(),
+          wallOfFameAPI.getSubmissions(),
+        ]);
 
-  const addSubmission = (submission) => {
-    const newSubmission = {
-      ...submission,
-      id: Date.now(), // Generate unique simple ID
+        setCategories(categoriesData);
+        setHonorees(honoreesData);
+        setSubmissions(submissionsData);
+      } catch (error) {
+        console.error('Error loading wall of fame data:', error);
+      } finally {
+        setLoading(false);
+      }
     };
-    setSubmissions([newSubmission, ...submissions]);
+
+    loadData();
+  }, []);
+
+  const addSubmission = async (submission) => {
+    const newSubmission = await wallOfFameAPI.createSubmission(submission);
+    setSubmissions((current) => [newSubmission, ...current]);
   };
 
-  const approveSubmission = (id) => {
-    const submissionToApprove = submissions.find(s => s.id === id);
-    if (submissionToApprove) {
-      setHonorees([submissionToApprove, ...honorees]);
-      
-      // Remove from submissions
-      setSubmissions(submissions.filter(s => s.id !== id));
-    }
+  const approveSubmission = async (id) => {
+    const approved = await wallOfFameAPI.approveSubmission(id);
+    setHonorees((current) => [approved, ...current]);
+    setSubmissions((current) => current.filter((submission) => submission._id !== id));
   };
 
-  const rejectSubmission = (id) => {
-    setSubmissions(submissions.filter(s => s.id !== id));
+  const rejectSubmission = async (id) => {
+    await wallOfFameAPI.rejectSubmission(id);
+    setSubmissions((current) => current.filter((submission) => submission._id !== id));
   };
 
   return (
     <DataContext.Provider value={{
       honorees,
       submissions,
+      categories,
+      loading,
       addSubmission,
       approveSubmission,
       rejectSubmission

@@ -42,7 +42,7 @@ const Login = () => {
         return;
       }
 
-      login(formData.email, formData.password);
+      await login(formData.email, formData.password);
       navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Login failed. Please try again.');
@@ -54,7 +54,7 @@ const Login = () => {
   const fillDemoCredentials = () => {
     setFormData({
       email: 'demo@farmtech.com',
-      password: 'demo123',
+      password: 'demo12345',
     });
   };
 

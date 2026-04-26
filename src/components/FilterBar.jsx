@@ -1,8 +1,9 @@
 import React from 'react';
 import './FilterBar.css';
-import { categories } from '../data/mockData';
 
-const FilterBar = ({ activeCategory, setActiveCategory }) => {
+const fallbackCategories = ['All'];
+
+const FilterBar = ({ activeCategory, setActiveCategory, categories = fallbackCategories }) => {
   return (
     <div className="filter-container">
       <div className="filter-scroll">

@@ -1,18 +1,43 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Beaker, Search, Info, Sprout } from 'lucide-react';
-import { mockFertilizers, mockCrops } from '../services/mockData';
+import { cropsAPI, fertilizersAPI } from '../services/api';
 
 const FertilizerRecommendation = () => {
+  const [crops, setCrops] = useState([]);
   const [formData, setFormData] = useState({ n: '', p: '', k: '', ph: '', crop: '' });
   const [recommendation, setRecommendation] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    const loadCrops = async () => {
+      try {
+        const data = await cropsAPI.getAll();
+        setCrops(data);
+      } catch (err) {
+        setError(err.message || 'Failed to load crop list');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCrops();
+  }, []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Dummy logic to match fertilizer
-    const recs = mockFertilizers.filter(f => 
-      formData.crop ? f.bestFor.includes(formData.crop) : true
-    );
-    setRecommendation(recs.length > 0 ? recs : [mockFertilizers[0]]);
+    setSubmitting(true);
+    setError('');
+
+    try {
+      const recs = await fertilizersAPI.getRecommendations(formData);
+      setRecommendation(recs);
+    } catch (err) {
+      setError(err.message || 'Failed to get fertilizer recommendations');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -23,6 +48,8 @@ const FertilizerRecommendation = () => {
           Enter your soil tests and crop details to get precise fertilizer recommendations that boost yield without hurting the earth.
         </p>
       </div>
+
+      {error && <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">{error}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
@@ -61,14 +88,14 @@ const FertilizerRecommendation = () => {
               <select required className="w-full border-gray-300 rounded-md shadow-sm focus:ring-nature-500 focus:border-nature-500 px-3 py-2 border bg-gray-50"
                 value={formData.crop} onChange={(e) => setFormData({...formData, crop: e.target.value})}>
                 <option value="">Select a crop...</option>
-                {mockCrops.map(c => (
-                  <option key={c.id} value={c.name}>{c.name}</option>
+                {crops.map(c => (
+                  <option key={c._id || c.id} value={c.name}>{c.name}</option>
                 ))}
               </select>
             </div>
 
-            <button type="submit" className="w-full bg-nature-600 hover:bg-nature-700 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md flex justify-center items-center gap-2">
-              <Search className="h-5 w-5" /> Analyze & Recommend
+            <button type="submit" disabled={loading || submitting} className="w-full bg-nature-600 hover:bg-nature-700 disabled:bg-gray-400 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md flex justify-center items-center gap-2">
+              <Search className="h-5 w-5" /> {submitting ? 'Analyzing...' : 'Analyze & Recommend'}
             </button>
           </form>
         </div>

@@ -31,8 +31,8 @@ const Profile = () => {
     }));
   };
 
-  const handleSave = () => {
-    updateProfile({
+  const handleSave = async () => {
+    await updateProfile({
       name: formData.name,
       email: formData.email,
     });
@@ -46,7 +46,7 @@ const Profile = () => {
     setPasswordSuccess(false);
   };
 
-  const handlePasswordSubmit = (e) => {
+  const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     setPasswordError('');
     setPasswordSuccess(false);
@@ -62,7 +62,7 @@ const Profile = () => {
     }
 
     try {
-      changePassword(passwordForm.currentPassword, passwordForm.newPassword);
+      await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
       setPasswordSuccess(true);
       setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setTimeout(() => {

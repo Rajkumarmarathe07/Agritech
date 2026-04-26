@@ -1,7 +1,27 @@
+import { useEffect, useState } from 'react';
 import { Droplets, Thermometer, Wind, Sprout } from 'lucide-react';
-import { mockCrops } from '../services/mockData';
+import { cropsAPI } from '../services/api';
 
 const CropInfo = () => {
+  const [crops, setCrops] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const loadCrops = async () => {
+      try {
+        const data = await cropsAPI.getAll();
+        setCrops(data);
+      } catch (err) {
+        setError(err.message || 'Failed to load crops');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCrops();
+  }, []);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="text-center mb-12">
@@ -11,9 +31,14 @@ const CropInfo = () => {
         </p>
       </div>
 
+      {error && <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">{error}</div>}
+
+      {loading ? (
+        <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-500">Loading crop information...</div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-8">
-        {mockCrops.map((crop) => (
-          <div key={crop.id} className="bg-white rounded-2xl shadow-md border border-nature-100 overflow-hidden hover:shadow-lg transition-all flex flex-col md:flex-row">
+        {crops.map((crop) => (
+          <div key={crop._id || crop.id} className="bg-white rounded-2xl shadow-md border border-nature-100 overflow-hidden hover:shadow-lg transition-all flex flex-col md:flex-row">
             <div className="md:w-2/5 h-64 md:h-auto relative">
               <img src={crop.image} alt={crop.name} className="w-full h-full object-cover" />
               <div className="absolute top-4 left-4 bg-nature-500 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-md">
@@ -66,6 +91,7 @@ const CropInfo = () => {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 };

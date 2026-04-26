@@ -1,9 +1,29 @@
+import { useEffect, useState } from 'react';
 import { Wrench, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { mockTools } from '../services/mockData';
+import { toolsAPI } from '../services/api';
 
 const ToolsEquipment = () => {
   const navigate = useNavigate();
+  const [tools, setTools] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const loadTools = async () => {
+      try {
+        const data = await toolsAPI.getAll();
+        setTools(data);
+      } catch (err) {
+        setError(err.message || 'Failed to load tools');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadTools();
+  }, []);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div className="text-center mb-16">
@@ -18,9 +38,12 @@ const ToolsEquipment = () => {
         </p>
       </div>
 
+      {error && <div className="mb-8 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">{error}</div>}
+      {loading && <div className="mb-8 rounded-xl border border-gray-200 bg-white p-6 text-center text-gray-500">Loading equipment...</div>}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {mockTools.map(tool => (
-          <div key={tool.id} className="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100 group flex flex-col h-full">
+        {tools.map(tool => (
+          <div key={tool._id || tool.id} className="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-100 group flex flex-col h-full">
             <div className="h-56 overflow-hidden relative">
               <img 
                 src={tool.image} 
@@ -48,6 +71,12 @@ const ToolsEquipment = () => {
           </div>
         ))}
       </div>
+
+      {!loading && !error && tools.length === 0 && (
+        <div className="mt-8 rounded-xl border border-gray-200 bg-white p-6 text-center text-gray-500">
+          No equipment is available right now.
+        </div>
+      )}
     </div>
   );
 };

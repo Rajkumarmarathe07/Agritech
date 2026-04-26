@@ -1,7 +1,8 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Sprout, Menu, X, LogOut, User, Settings } from 'lucide-react';
+import { Sprout, Menu, X, LogOut, User, Settings, ShoppingCart } from 'lucide-react';
 import { useState, useContext } from 'react';
 import { AuthContext } from '../../context/AuthContext';
+import { CartContext } from '../../context/CartContext';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,6 +10,7 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useContext(AuthContext);
+  const { cartCount } = useContext(CartContext);
 
   const links = [
     { name: 'Home', path: '/' },
@@ -55,6 +57,19 @@ const Navbar = () => {
           </div>
 
           <div className="hidden md:flex items-center space-x-4">
+            <Link
+              to="/marketplace"
+              className="relative p-2 rounded-lg text-gray-600 hover:bg-nature-50 hover:text-nature-600 transition-colors"
+              aria-label="Open cart"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-5 rounded-full bg-nature-600 px-1.5 text-center text-xs font-semibold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+
             {user ? (
               <div className="relative">
                 <button
@@ -120,6 +135,18 @@ const Navbar = () => {
           </div>
 
           <div className="md:hidden flex items-center space-x-2">
+            <Link
+              to="/marketplace"
+              className="relative p-2 rounded-md text-nature-600 hover:bg-nature-50"
+              aria-label="Open cart"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-5 rounded-full bg-nature-600 px-1.5 text-center text-xs font-semibold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
             {user && (
               <img
                 src={user.avatar}

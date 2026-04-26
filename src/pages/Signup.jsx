@@ -74,26 +74,7 @@ const Signup = () => {
         return;
       }
 
-      // Check if user already exists in users array
-      const existingUsers = localStorage.getItem('farmtech_users');
-      if (existingUsers) {
-        try {
-          const users = JSON.parse(existingUsers);
-          if (users.some(u => u.email === formData.email)) {
-            setError('This email is already registered');
-            setIsLoading(false);
-            return;
-          }
-        } catch (e) {
-          console.error('Error checking existing user:', e);
-        }
-      }
-
-      // Sign up - saves to localStorage
-      signup(formData.email, formData.password, formData.name);
-      
-      // Small delay to let localStorage and state update
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await signup(formData.email, formData.password, formData.name);
       navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Signup failed. Please try again.');

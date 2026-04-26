@@ -5,7 +5,7 @@ import ProfileCard from '../components/ProfileCard';
 import { DataContext } from '../context/DataContext';
 
 const HomePage = () => {
-  const { honorees } = useContext(DataContext);
+  const { honorees, categories, loading } = useContext(DataContext);
   const [activeCategory, setActiveCategory] = useState('All');
 
   const filteredHonorees = activeCategory === 'All' 
@@ -23,16 +23,19 @@ const HomePage = () => {
             <div className="divider"></div>
           </div>
           
-          <FilterBar 
-            activeCategory={activeCategory} 
-            setActiveCategory={setActiveCategory} 
-          />
+            <FilterBar 
+              activeCategory={activeCategory} 
+              setActiveCategory={setActiveCategory} 
+              categories={categories}
+            />
           
           <div className="profiles-grid">
-            {filteredHonorees.length > 0 ? (
+            {loading ? (
+              <div className="no-results">Loading honorees...</div>
+            ) : filteredHonorees.length > 0 ? (
               filteredHonorees.map((profile, index) => (
                 <ProfileCard 
-                  key={profile.id} 
+                  key={profile._id || profile.id} 
                   profile={profile} 
                   index={index} 
                 />

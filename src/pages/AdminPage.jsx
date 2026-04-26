@@ -44,7 +44,7 @@ const AdminPage = () => {
               </thead>
               <tbody>
                 {submissions.map(sub => (
-                  <tr key={sub.id}>
+                  <tr key={sub._id || sub.id}>
                     <td>
                       <img src={sub.image} alt={sub.name} className="table-img" />
                     </td>
@@ -67,14 +67,14 @@ const AdminPage = () => {
                       <div className="table-actions">
                         <button 
                           className="action-btn approve" 
-                          onClick={() => approveSubmission(sub.id)}
+                          onClick={() => approveSubmission(sub._id || sub.id)}
                           title="Approve Submission"
                         >
                           <Check size={18} />
                         </button>
                         <button 
                           className="action-btn reject" 
-                          onClick={() => rejectSubmission(sub.id)}
+                          onClick={() => rejectSubmission(sub._id || sub.id)}
                           title="Reject Submission"
                         >
                           <X size={18} />
